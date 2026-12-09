@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>游戏自动化调度</title>
+<style>
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --fg: #1f2329;
+  --muted: #646a73;
+  --border: #dee0e3;
+  --accent: #2f6fed;
+  --accent-soft: #eaf1ff;
+  --success: #17864b;
+  --success-soft: #e6f7ed;
+  --danger: #cf3b3b;
+  --danger-soft: #fdecec;
+  --warn: #b26a00;
+  --warn-soft: #fff4e0;
+  --info: #2f6fed;
+  --info-soft: #eaf1ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161a;
+    --card: #1d2026;
+    --fg: #e6e8eb;
+    --muted: #9aa0a8;
+    --border: #34383f;
+    --accent: #6c9dff;
+    --accent-soft: #1b2a45;
+    --success: #5fd39a;
+    --success-soft: #17362a;
+    --danger: #ff8383;
+    --danger-soft: #3d1f1f;
+    --warn: #f0b65c;
+    --warn-soft: #3a2c14;
+    --info: #6c9dff;
+    --info-soft: #1b2a45;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 14px; line-height: 1.55;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+h1 { font-size: 20px; font-weight: 600; margin: 0; }
+.sub { color: var(--muted); font-size: 13px; }
+.statusbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 18px; font-size: 13px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.busy { background: var(--info); animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.tabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.tab {
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted); padding: 9px 16px; cursor: pointer; font-size: 14px;
+  font-family: inherit;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px;
+}
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.card-title { font-size: 15px; font-weight: 600; }
+.card-game { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.badge.success { color: var(--success); background: var(--success-soft); }
+.badge.failed { color: var(--danger); background: var(--danger-soft); }
+.badge.timeout { color: var(--warn); background: var(--warn-soft); }
+.badge.running { color: var(--info); background: var(--info-soft); }
+.badge.pending { color: var(--muted); background: var(--bg); }
+.badge.interrupted { color: var(--warn); background: var(--warn-soft); }
+.badge.aborted { color: var(--danger); background: var(--danger-soft); }
+.badge.never { color: var(--muted); background: var(--bg); }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 16px 0; font-size: 13px; }
+.meta dt { color: var(--muted); font-size: 12px; }
+.meta dd { margin: 0; }
+.note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+button {
+  font-family: inherit; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--card); color: var(--fg);
+  border-radius: 7px; padding: 7px 13px;
+}
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover:not(:disabled) { color: #fff; filter: brightness(.95); }
+button.danger { background: var(--danger); border-color: var(--danger); color: #fff; padding: 5px 11px; }
+button.danger:hover:not(:disabled) { color: #fff; filter: brightness(.92); }
+.card-actions { display: flex; gap: 8px; margin-top: 14px; }
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+input, select, textarea {
+  font-family: inherit; font-size: 13px; color: var(--fg); background: var(--card);
+  border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+input[type=checkbox] { width: 16px; height: 16px; padding: 0; accent-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+tr:last-child td { border-bottom: none; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 12px; color: var(--muted); }
+.field input, .field textarea { width: 100%; }
+.field textarea { resize: vertical; min-height: 58px; font-family: ui-monospace, Consolas, monospace; }
+.inline-check { display: flex; align-items: center; gap: 8px; }
+details { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+details .form-grid { margin-top: 12px; }
+.hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10;
+}
+.modal-box { background: var(--card); border-radius: 12px; width: min(820px, 100%); max-height: 82vh; display: flex; flex-direction: column; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.modal-head strong { font-weight: 600; }
+.modal-body { overflow: auto; padding: 16px 18px; }
+pre { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
+.empty { color: var(--muted); padding: 28px; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 13px; z-index: 20; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>游戏自动化调度</h1>
+    <span class="sub">BetterGI · MAA · OneDragon</span>
+  </header>
+
+  <div class="statusbar">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">正在连接服务…</span>
+    <span style="margin-left:auto;color:var(--muted)" id="healthText"></span>
+    <button class="danger" id="btnAbort" disabled title="没有正在运行的任务">终止当前任务</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="today">今日概览</button>
+    <button class="tab" data-tab="history">历史记录</button>
+    <button class="tab" data-tab="settings">设置</button>
+  </div>
+
+  <section id="tab-today">
+    <div class="grid" id="taskCards"></div>
+    <p class="hint">手动触发与定时触发共用同一执行队列，同一时间只会运行一个任务。</p>
+  </section>
+
+  <section id="tab-history" hidden>
+    <div class="toolbar">
+      <label for="dateFilter">日期</label>
+      <input type="date" id="dateFilter">
+      <button id="btnToday">今天</button>
+      <button id="btnAll">全部</button>
+    </div>
+    <div id="historyArea"></div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <div class="grid" id="settingsCards"></div>
+    <p class="hint">cron 格式为「分 时 日 月 周」，例如 <code>0 9 * * *</code> 表示每天 09:00。含空格的参数请用双引号包裹。修改后立即生效，无需重启服务。</p>
+  </section>
+</div>
+
+<div class="modal" id="logModal" hidden>
+  <div class="modal-box">
+    <div class="modal-head"><strong id="logTitle">运行日志</strong><button id="logClose">关闭</button></div>
+    <div class="modal-body"><pre id="logText"></pre></div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+let currentTab = 'today';
+let cachedTasks = [];
+let toastTimer = null;
+
+function toast(msg) {
+  let el = $('#toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 2600);
+}
+
+function badge(status, label) {
+  const map = {success:'成功', failed:'失败', timeout:'超时', running:'运行中', pending:'排队中', skipped:'跳过', interrupted:'中断', aborted:'已终止'};
+  return `<span class="badge ${esc(status)}">${esc(label || map[status] || status || '未运行')}</span>`;
+}
+
+function fmt(ts) {
+  if (!ts) return '—';
+  return String(ts).replace('T', ' ').slice(0, 19);
+}
+
+function fmtDur(sec) {
+  if (sec == null) return '—';
+  return sec >= 60 ? `${Math.floor(sec/60)}分${Math.round(sec%60)}秒` : `${sec}秒`;
+}
+
+async function api(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || data.detail || `HTTP ${res.status}`);
+  return data;
+}
+
+function renderStatus(data) {
+  const r = data.runner || {};
+  const dot = $('#statusDot');
+  dot.classList.toggle('busy', !!r.busy);
+  const abortBtn = $('#btnAbort');
+  abortBtn.disabled = !r.busy;
+  abortBtn.title = r.busy ? '结束正在运行的任务' : '没有正在运行的任务';
+  if (r.busy) {
+    $('#statusText').textContent = `正在运行：${r.current?.task_name || ''}（${r.current?.started_at || ''}）${r.pending ? ` · 排队 ${r.pending}` : ''}`;
+  } else {
+    $('#statusText').textContent = '空闲，随时可触发任务';
+  }
+}
+
+function renderToday(data) {
+  cachedTasks = data.tasks || [];
+  renderStatus(data);
+  const busy = !!data.runner?.busy;
+  $('#taskCards').innerHTML = cachedTasks.map(t => {
+    const last = t.latest_run;
+    const todayCount = (t.today_runs || []).length;
+    const todayOk = (t.today_runs || []).filter(r => r.status === 'success').length;
+    return `<div class="card">
+      <div class="card-head">
+        <div><div class="card-title">${esc(t.name)}</div><div class="card-game">${esc(t.game || '—')} · ${esc(t.cron)}</div></div>
+        ${badge(last?.status, last ? undefined : '未运行')}
+      </div>
+      <dl class="meta">
+        <div><dt>上次运行</dt><dd>${fmt(last?.started_at)}</dd></div>
+        <div><dt>耗时</dt><dd>${fmtDur(last?.duration_sec)}</dd></div>
+        <div><dt>今日运行</dt><dd>${todayCount} 次</dd></div>
+        <div><dt>今日成功</dt><dd>${todayOk} 次</dd></div>
+      </dl>
+      ${t.note ? `<p class="note">${esc(t.note)}</p>` : ''}
+      <div class="card-actions">
+        <button class="primary" data-run="${esc(t.id)}" ${busy ? 'disabled' : ''}>立即运行</button>
+        ${last ? `<button data-log="${last.id}">查看日志</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadOverview() {
+  try { renderToday(await api('/api/tasks')); }
+  catch (e) { $('#statusText').textContent = '连接失败：' + e.message; }
+}
+
+async function loadHealth() {
+  try {
+    const h = await api('/api/health');
+    $('#healthText').textContent = `定时任务已启用 ${h.jobs} 个`;
+  } catch (_) {}
+}
+
+async function runTask(id) {
+  try {
+    const r = await api(`/api/tasks/${encodeURIComponent(id)}/run`, {method: 'POST'});
+    toast(`已排队，运行记录 #${r.run_id}`);
+    await loadOverview();
+  } catch (e) { toast('触发失败：' + e.message); }
+}
+
+async function showLog(runId) {
+  try {
+    const d = await api(`/api/runs/${runId}/log`);
+    $('#logTitle').textContent = `${d.run.task_name} · ${fmt(d.run.started_at)}`;
+    $('#logText').textContent = d.text;
+    $('#logModal').hidden = false;
+  } catch (e) { toast('读取日志失败：' + e.message); }
+}
+
+async function loadHistory() {
+  const date = $('#dateFilter').value;
+  const url = '/api/runs' + (date ? `?date=${encodeURIComponent(date)}` : '');
+  try {
+    const d = await api(url);
+    const rows = d.runs || [];
+    $('#historyArea').innerHTML = rows.length ? `<table>
+      <thead><tr><th>ID</th><th>任务</th><th>开始</th><th>耗时</th><th>状态</th><th>触发</th><th></th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td>#${r.id}</td><td>${esc(r.task_name)}</td><td>${fmt(r.started_at)}</td>
+        <td>${fmtDur(r.duration_sec)}</td><td>${badge(r.status)}</td>
+        <td>${r.trigger === 'cron' ? '定时' : '手动'}</td>
+        <td><button data-log="${r.id}">日志</button></td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty">该日期暂无运行记录</div>';
+  } catch (e) { $('#historyArea').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
+}
+
+const fields = [
+  ['name','名称','text'], ['game','游戏','text'], ['cron','cron','text'],
+  ['command','主命令（exe 绝对路径）','text'], ['args','参数','textarea'],
+  ['workdir','工作目录','text'], ['timeout_sec','超时（秒）','number'],
+  ['sort_order','排序','number'], ['note','备注','text'],
+];
+const advancedFields = [
+  ['kill_before','启动前结束进程','text'],
+  ['pre_command','前置命令','text'], ['pre_args','前置参数','text'],
+  ['pre_wait_sec','前置后等待（秒）','number'],
+  ['post_command','收尾命令','text'], ['post_args','收尾参数','text'],
+];
+
+function fieldHtml(t, [key, label, type], full) {
+  const cls = full ? 'field full' : 'field';
+  if (type === 'textarea') {
+    return `<div class="${cls}"><label>${label}</label><textarea data-field="${key}" rows="2">${esc(t[key])}</textarea></div>`;
+  }
+  return `<div class="${cls}"><label>${label}</label><input data-field="${key}" type="${type}" value="${esc(t[key])}"></div>`;
+}
+
+function renderSettings() {
+  $('#settingsCards').innerHTML = cachedTasks.map(t => `<div class="card" data-task="${esc(t.id)}">
+    <div class="card-head">
+      <div class="card-title">${esc(t.name)}</div>
+      <label class="inline-check"><input type="checkbox" data-field="enabled" ${t.enabled ? 'checked' : ''}> 启用</label>
+    </div>
+    <div class="form-grid" style="margin-top:14px">
+      ${fields.map((f, i) => fieldHtml(t, f, f[0] === 'args' || f[0] === 'note')).join('')}
+    </div>
+    <details><summary>前置 / 收尾命令（模拟器启停等）</summary>
+      <div class="form-grid">${advancedFields.map(f => fieldHtml(t, f, false)).join('')}</div>
+      <p class="hint">「启动前结束进程」填 exe 文件名，逗号分隔。BetterGI、OneDragon 都是单实例程序，已在运行时会直接吞掉命令行参数，必须先结束旧进程。</p>
+    </details>
+    <details><summary>完成判定</summary>
+      <div class="form-grid">
+        <div class="field"><label>判定方式</label>
+          <select data-field="done_mode">
+            <option value="exit" ${t.done_mode === 'exit' ? 'selected' : ''}>工具进程退出即完成</option>
+            <option value="process_gone" ${t.done_mode === 'process_gone' ? 'selected' : ''}>游戏进程消失即完成</option>
+          </select>
+        </div>
+        <div class="field"><label>目标进程名（逗号分隔）</label><input data-field="done_value" value="${esc(t.done_value)}"></div>
+        <div class="field"><label>启动宽限（秒）</label><input data-field="done_grace_sec" type="number" value="${esc(t.done_grace_sec)}"></div>
+        <div class="field full"><label>成功凭证路径（可选，目录或文件）</label><input data-field="success_path" value="${esc(t.success_path)}"></div>
+      </div>
+      <p class="hint">进程名是 exe 文件名，如 YuanShen.exe、ZenlessZoneZero.exe。宽限期内没检测到进程会判为失败。</p>
+      <p class="hint">「成功凭证」用于防假成功：填工具每次运行会更新结果的目录/文件（如 BetterGI 的 <code>log\\ExecutionRecords</code>），本次运行后没有新记录就判为失败。</p>
+    </details>
+    <div class="card-actions"><button class="primary" data-save="${esc(t.id)}">保存设置</button></div>
+  </div>`).join('');
+}
+
+async function saveTask(id) {
+  const card = document.querySelector(`[data-task="${CSS.escape(id)}"]`);
+  const body = {};
+  card.querySelectorAll('[data-field]').forEach(el => {
+    const key = el.dataset.field;
+    if (el.type === 'checkbox') body[key] = el.checked ? 1 : 0;
+    else if (el.type === 'number') body[key] = parseInt(el.value, 10) || 0;
+    else body[key] = el.value;
+  });
+  try {
+    await api(`/api/tasks/${encodeURIComponent(id)}`, {
+      method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+    });
+    toast('设置已保存，调度已更新');
+    await loadOverview();
+    renderSettings();
+  } catch (e) { toast('保存失败：' + e.message); }
+}
+
+function switchTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  ['today','history','settings'].forEach(n => { $('#tab-' + n).hidden = n !== name; });
+  if (name === 'history') loadHistory();
+  if (name === 'settings') renderSettings();
+}
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.addEventListener('click', e => {
+  const run = e.target.closest('[data-run]');
+  if (run) { runTask(run.dataset.run); return; }
+  const log = e.target.closest('[data-log]');
+  if (log) { showLog(log.dataset.log); return; }
+  const save = e.target.closest('[data-save]');
+  if (save) { saveTask(save.dataset.save); return; }
+});
+$('#logClose').addEventListener('click', () => { $('#logModal').hidden = true; });
+$('#logModal').addEventListener('click', e => { if (e.target.id === 'logModal') $('#logModal').hidden = true; });
+$('#btnToday').addEventListener('click', () => { $('#dateFilter').value = todayStr(); loadHistory(); });
+$('#btnAll').addEventListener('click', () => { $('#dateFilter').value = ''; loadHistory(); });
+$('#dateFilter').addEventListener('change', loadHistory);
+
+$('#btnAbort').addEventListener('click', async () => {
+  const btn = $('#btnAbort');
+  if (!confirm('确定终止当前任务？\n会强制结束整棵进程树，并清理排队中的任务。')) return;
+  btn.disabled = true;
+  btn.textContent = '正在终止…';
+  try {
+    const r = await api('/api/tasks/abort', { method: 'POST' });
+    toast(r.aborted ? '已终止当前任务' : '已清理排队任务');
+    await loadOverview();
+  } catch (e) {
+    toast('终止失败：' + e.message);
+  } finally {
+    btn.textContent = '终止当前任务';
+    btn.disabled = false;
+  }
+});
+
+$('#dateFilter').value = todayStr();
+loadOverview();
+loadHealth();
+setInterval(() => { if (currentTab === 'today') loadOverview(); }, 3000);
+setInterval(loadHealth, 30000);
+</script>
+</body>
+</html>
