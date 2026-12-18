@@ -101,7 +101,17 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.primary:hover:not(:disabled) { color: #fff; filter: brightness(.95); }
 button.danger { background: var(--danger); border-color: var(--danger); color: #fff; padding: 5px 11px; }
 button.danger:hover:not(:disabled) { color: #fff; filter: brightness(.92); }
-.card-actions { display: flex; gap: 8px; margin-top: 14px; }
+.card-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+a.btn {
+  display: inline-block; text-decoration: none; font-size: 13px;
+  border: 1px solid var(--border); background: var(--card); color: var(--fg);
+  border-radius: 7px; padding: 7px 13px;
+}
+a.btn:hover { border-color: var(--accent); color: var(--accent); }
+a.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+a.btn.primary:hover { color: #fff; filter: brightness(.95); }
+.group-title { font-size: 15px; font-weight: 600; margin: 22px 0 10px; }
+.group-title:first-child { margin-top: 0; }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
 input, select, textarea {
   font-family: inherit; font-size: 13px; color: var(--fg); background: var(--card);
@@ -156,6 +166,7 @@ pre { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px
     <button class="tab active" data-tab="today">今日概览</button>
     <button class="tab" data-tab="history">历史记录</button>
     <button class="tab" data-tab="settings">设置</button>
+    <button class="tab" data-tab="downloads">资源下载</button>
   </div>
 
   <section id="tab-today">
@@ -176,6 +187,68 @@ pre { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px
   <section id="tab-settings" hidden>
     <div class="grid" id="settingsCards"></div>
     <p class="hint">cron 格式为「分 时 日 月 周」，比如 <code>0 4 * * *</code> 是每天 04:00 这个<b>窗口起点</b>；再配合「随机延迟」填 30，实际就在 04:00~04:30 之间随机挑一分钟执行，且每天不同。随机延迟填 0 则严格按 cron 时间。含空格的参数请用双引号包裹。修改后立即生效，无需重启服务。</p>
+  </section>
+
+  <section id="tab-downloads" hidden>
+    <h2 class="group-title">游戏助手</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">BetterGI</div><div class="card-game">原神</div></div>
+        </div>
+        <p class="note">原神一条龙工具：自动委托、自动秘境、采集、剧情等。调度器通过 <code>startOneDragon</code> 参数拉起一条龙。</p>
+        <div class="card-actions">
+          <a class="btn primary" href="https://github.com/babalae/better-genshin-impact/releases" target="_blank" rel="noopener">GitHub Releases</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">MAA</div><div class="card-game">明日方舟</div></div>
+        </div>
+        <p class="note">明日方舟助手：刷理智、基建换班、公开招募等。图形版适合手动使用；调度器实际调用的是命令行版 <code>maa-cli</code>（需配合 MaaCore 资源）。</p>
+        <div class="card-actions">
+          <a class="btn primary" href="https://github.com/MaaAssistantArknights/MaaAssistantArknights/releases" target="_blank" rel="noopener">MAA 图形版 Releases</a>
+          <a class="btn" href="https://github.com/MaaAssistantArknights/maa-cli/releases" target="_blank" rel="noopener">maa-cli 命令行版</a>
+          <a class="btn" href="https://maa.plus/" target="_blank" rel="noopener">官网 / 文档</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">OneDragon</div><div class="card-game">绝区零</div></div>
+        </div>
+        <p class="note">绝区零一条龙：日常、体力、空洞等全流程自动化。</p>
+        <div class="card-actions">
+          <a class="btn primary" href="https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon/releases" target="_blank" rel="noopener">GitHub Releases</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">三月七助手</div><div class="card-game">崩坏：星穹铁道</div></div>
+        </div>
+        <p class="note">星穹铁道日常助手：每日实训、清体力、模拟宇宙等。调度器以 <code>main --after-finish None --non-interactive</code> 方式无人值守运行。</p>
+        <div class="card-actions">
+          <a class="btn primary" href="https://github.com/moesnow/March7thAssistant/releases" target="_blank" rel="noopener">GitHub Releases</a>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="group-title">模拟器</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">雷电模拟器</div><div class="card-game">明日方舟运行环境</div></div>
+        </div>
+        <p class="note">MAA 需要安卓模拟器运行明日方舟并通过 ADB 连接。调度器用 <code>scripts/emulator.py</code> 自动启停模拟器；安装目录不是默认位置时，设置环境变量 <code>LDPLAYER_DIR</code> 指向实际目录。</p>
+        <div class="card-actions">
+          <a class="btn primary" href="https://www.ldmnq.com/" target="_blank" rel="noopener">官网下载</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint">以上链接均指向各项目的官方发布页（GitHub Releases 或官网）。更新版本后，请到「设置」页核对对应任务的主命令路径；模拟器路径变更需改 <code>scripts/emulator.py</code> 的 <code>LDPLAYER_DIR</code> 环境变量或默认值。</p>
   </section>
 </div>
 
@@ -413,7 +486,7 @@ async function saveTask(id) {
 function switchTab(name) {
   currentTab = name;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-  ['today','history','settings'].forEach(n => { $('#tab-' + n).hidden = n !== name; });
+  ['today','history','settings','downloads'].forEach(n => { $('#tab-' + n).hidden = n !== name; });
   if (name === 'history') loadHistory();
   if (name === 'settings') renderSettings();
 }
