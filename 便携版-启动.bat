@@ -4,7 +4,7 @@ setlocal
 cd /d "%~dp0"
 
 set "URL=http://127.0.0.1:8765"
-set "PYW=%~dp0.venv\Scripts\pythonw.exe"
+set "PYW=%~dp0python\pythonw.exe"
 set "SERVE=%~dp0app\serve.py"
 set "CURL=%SystemRoot%\System32\curl.exe"
 set "WAIT=%SystemRoot%\System32\timeout.exe"
@@ -15,7 +15,7 @@ echo  ----------------------------------------
 echo  安装目录: %~dp0
 
 if not exist "%PYW%" (
-  echo  [错误] 缺少内置运行时 .venv\Scripts\pythonw.exe
+  echo  [错误] 缺少内置运行时 python\pythonw.exe
   echo  请确认压缩包解压完整，不要只解压部分文件
   pause
   exit /b 1
