@@ -10,12 +10,13 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-LD_DIR = Path(r"D:\game\leidian\LDPlayer14")
+LD_DIR = Path(os.environ.get("LDPLAYER_DIR") or r"D:\game\leidian\LDPlayer14")
 ADB = LD_DIR / "adb.exe"
 CONSOLE = LD_DIR / "ldconsole.exe"
 INDEX = 0

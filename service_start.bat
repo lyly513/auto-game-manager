@@ -45,7 +45,7 @@ goto wait
 :fail
 echo.
 echo   [错误] 启动超时（30 秒）
-echo   请查看 E:\projects\app\auto-game\data\service.log
+echo   请查看 %~dp0data\service.log
 echo.
 pause
 exit /b 1

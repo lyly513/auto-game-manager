@@ -100,7 +100,7 @@ DEFAULT_TASKS = [
         "done_value": "YuanShen.exe",
         "done_grace_sec": 180,
         "kill_before": "BetterGI.exe",
-        "success_path": r"D:\game\betterGI\log\ExecutionRecords",
+        "success_path": "",
         "random_min": 30,
     },
     {
