@@ -30,11 +30,13 @@
 
 1. 从 Releases 页面下载 `auto-game-manager-portable-*.zip`。
 2. 解压到任意目录，例如 `D:\auto-game-manager`。
-3. 双击 `启动.bat`。脚本会启动服务并打开浏览器界面。
+3. 双击 `启动.bat`。脚本会先做环境自检（核心文件、数据目录可写性、依赖模块、数据库、端口占用），缺依赖时自动从包内 `wheels/` 离线补齐，再启动服务并打开浏览器界面。
 4. 首次使用先在「设置」页把命令和路径改成自己机器上的实际位置。
 5. 关闭服务时双击 `停止.bat`。
 
-便携版内置 Python 运行时和依赖，不需要另外安装 Python 或 uv。详细步骤见压缩包内的 `安装使用说明.html`。
+便携版内置独立的 Python 3.12 运行时、全部依赖库和离线 `wheels/`，新电脑不需要另外安装 Python、uv 或 VC++ 运行库。详细步骤与自检说明见压缩包内的 `安装使用说明.html`。
+
+高级选项：设置环境变量 `AGM_PORT=8766` 可换用其他端口（默认 8765）；`AGM_NO_BROWSER=1` 只启动服务不自动打开浏览器。
 
 ### 方式二：源码运行（适合想改动代码的人）
 
@@ -83,11 +85,25 @@ run.bat
 | `app/` | FastAPI 服务、调度器、执行器、数据库访问 |
 | `static/index.html` | 浏览器界面 |
 | `scripts/emulator.py` | 雷电模拟器启动与就绪检测 |
+| `scripts/preflight.py` | 启动前环境自检与依赖补齐（`--no-fix` 只检查，`--report` 输出诊断） |
+| `scripts/build_portable.py` | 构建便携版压缩包（维护者使用） |
+| `requirements.txt`、`wheels/` | 依赖版本锁定清单与离线 wheel 补齐包 |
 | `data/automation.db` | SQLite 数据库，首次运行自动生成 |
 | `data/logs/` | 每次运行的日志文件 |
 | `data/service.log` | 服务自身日志 |
+| `data/service.pid` | 服务进程号，停止脚本优先按它结束进程 |
 
 `data/` 目录不会被提交到仓库。
+
+## 构建便携包（维护者）
+
+```bash
+uv sync
+.venv/Scripts/python.exe scripts/build_portable.py --version 0.1.2 ^
+  --runtime "C://Users//<用户名>//AppData//Roaming//uv//python//cpython-3.12.13-windows-x86_64-none"
+```
+
+需要先用 uv 安装一份 Python 3.12 作为 `--runtime`。脚本会合并 `.venv` 依赖、复制源码与文档、清理缓存和 uv 的 `EXTERNALLY-MANAGED` 标记、检查 `wheels/` 是否齐全（缺失时自动下载）、扫描本机绝对路径残留并生成 `releases/auto-game-manager-portable-v<版本>.zip`。
 
 ## 已知边界
 

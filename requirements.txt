@@ -1,0 +1,21 @@
+# 便携版运行时依赖锁定清单（由 scripts/build_portable.py 同步）
+# 用途：启动前自检发现依赖缺失时，供 python -m pip install -r requirements.txt 补齐。
+# 这些版本与 python/Lib/site-packages 中随包附带的版本一致。
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+APScheduler==3.11.3
+click==8.5.1
+fastapi==0.165.2
+h11==0.16.0
+idna==3.21
+opentelemetry-api==1.46.1
+psutil==7.2.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+tzlocal==5.4.5
+uvicorn==0.56.0

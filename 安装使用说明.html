@@ -27,8 +27,8 @@
 <div class="sub">安装使用说明　｜　解压即用，无需安装 Python</div>
 
 <div class="box">
-<strong>适用系统：</strong>64 位 Windows 10 或 Windows 11。<br>
-<strong>包含内容：</strong>调度器源码、浏览器界面、内置 Python 3.12 运行时和全部依赖库。<br>
+<strong>适用系统：</strong>64 位 Windows 10（1809 及以上）或 Windows 11。<br>
+<strong>包含内容：</strong>调度器源码、浏览器界面、内置 Python 3.12 运行时、全部依赖库，以及离线补依赖用的 <code>wheels\</code> 目录。<br>
 <strong>不包含：</strong>任何游戏本体或第三方游戏脚本。用户需要自行安装 BetterGI、MAA、OneDragon 等工具。
 </div>
 
@@ -36,12 +36,27 @@
 <ol>
   <li>下载 <code>auto-game-manager-portable-*.zip</code>。</li>
   <li>把压缩包解压到任意目录，例如 <code>D:\auto-game-manager</code>。<strong>不建议</strong>解压到 <code>C:\Program Files</code> 等需要管理员写入的目录。</li>
-  <li>确认解压后的目录里能直接看到 <code>启动.bat</code>、<code>停止.bat</code>、<code>app</code> 和 <code>python</code>。</li>
-  <li>双击 <code>启动.bat</code>。首次启动会等待几秒，随后浏览器打开 <code>http://127.0.0.1:8765</code>。</li>
+  <li>确认解压后的目录里能直接看到 <code>启动.bat</code>、<code>停止.bat</code>、<code>app</code>、<code>python</code> 和 <code>wheels</code>。</li>
+  <li>双击 <code>启动.bat</code>。脚本会先做环境自检（见第二节），通过后启动服务并打开 <code>http://127.0.0.1:8765</code>。</li>
   <li>如果浏览器没有自动打开，用户手动打开浏览器并输入 <code>127.0.0.1:8765</code>。</li>
 </ol>
 
-<h2>二、首次配置</h2>
+<h2>二、启动自检与依赖补齐</h2>
+<p>每次双击 <code>启动.bat</code>，窗口里会依次检查下面 5 项，全部通过才会启动服务；某项不通过时会打印原因并暂停，方便查看：</p>
+<ol>
+  <li><strong>端口</strong>：8765 空闲，或已有本调度服务在运行；如果被其他程序占用，会停下并提示换端口或关闭占用程序。</li>
+  <li><strong>核心文件</strong>：<code>app</code>、<code>static</code>、<code>scripts</code> 和内置运行时是否完整，防止解压不全或文件被杀毒软件隔离。</li>
+  <li><strong>数据目录</strong>：<code>data</code> 和 <code>data\logs</code> 能创建、能写入。</li>
+  <li><strong>依赖库</strong>：15 个核心 Python 模块能否导入。缺少时自动补齐：先使用包内 <code>wheels\</code> 目录离线安装（不需要网络）；离线失败再尝试联网从 PyPI 安装。</li>
+  <li><strong>数据库</strong>：<code>data\automation.db</code> 能打开且完整性检查通过；同时提示哪些任务的命令路径在当前电脑上不存在（仅提示，不阻止启动）。</li>
+</ol>
+<div class="box">
+内置 Python 运行时自带 <code>vcruntime140.dll</code> 和全部依赖库，<strong>新电脑不需要安装 Python、uv 或 VC++ 运行库</strong>（Windows 10 1809 及以上自带系统 UCRT）。<br>
+如果杀毒软件隔离了 <code>python\python.exe</code> 或依赖文件，自检会明确报出缺失项；把解压目录加入信任后重新完整解压即可。<br>
+如果不需要自动安装，可手动执行 <code>python\python.exe scripts\preflight.py --no-fix</code> 只做检查。
+</div>
+
+<h2>三、首次配置</h2>
 <ol>
   <li>在浏览器页面点「设置」页签。</li>
   <li>把每个任务的<strong>命令</strong>、<strong>参数</strong>、<strong>工作目录</strong>改成自己机器上实际的安装路径。示例配置里的 <code>D:\game\betterGI</code> 等路径只适用于原作者机器。</li>
@@ -54,37 +69,44 @@
 <strong>关于管理员权限：</strong>便携版默认以普通权限运行。如果某个游戏脚本要求管理员权限，用户需要右键 <code>启动.bat</code> 选择「以管理员身份运行」；或者把 <code>install_task.bat</code> 和 <code>install_task.ps1</code> 一起复制到本目录，以管理员身份运行 <code>install_task.bat</code> 注册开机计划任务。
 </div>
 
-<h2>三、日常使用</h2>
+<h2>四、日常使用</h2>
 <ul>
   <li><strong>查看状态：</strong>打开 <code>http://127.0.0.1:8765</code>，「今日概览」显示每个任务的下次计划时间和最近运行结果。</li>
   <li><strong>手动触发：</strong>在「今日概览」点对应任务的「立即运行」。</li>
   <li><strong>终止任务：</strong>点「终止当前任务」，调度器会结束当前任务及其子进程。</li>
   <li><strong>查看历史：</strong>在「历史记录」页选择日期，查看当天的运行记录；点某条记录可查看日志。</li>
-  <li><strong>停止服务：</strong>双击 <code>停止.bat</code>。停止后浏览器页面将无法连接。</li>
+  <li><strong>停止服务：</strong>双击 <code>停止.bat</code>。停止脚本会读取 <code>data\service.pid</code> 结束服务进程，并兜底扫描本目录的 <code>serve.py</code> 进程；停止后浏览器页面将无法连接。</li>
 </ul>
 
-<h2>四、常见问题</h2>
-<p><strong>问题：双击启动.bat 后没有反应。</strong><br>
-回答：用户检查 <code>data\service.log</code>。最常见原因是 8765 端口已被另一个实例占用；用户先双击 <code>停止.bat</code> 再重新启动。</p>
+<h2>五、常见问题</h2>
+<p><strong>问题：双击启动.bat 后没有反应或提示超时。</strong><br>
+回答：用户先看窗口里的自检输出和 <code>data\service.log</code>。常见原因：8765 端口被其他程序占用（关闭占用程序，或在命令行执行 <code>set AGM_PORT=8766</code> 后运行 <code>启动.bat</code>，界面地址相应变为 <code>http://127.0.0.1:8766</code>）；解压不完整或文件被杀软隔离（重新完整解压并加信任）。也可以运行 <code>python\python.exe scripts\preflight.py --report</code> 查看诊断信息。</p>
+
+<p><strong>问题：自检提示「缺少模块」或「补齐失败」。</strong><br>
+回答：启动脚本会自动尝试从包内 <code>wheels\</code> 离线补齐，离线失败才尝试联网。如果两种方式都失败，通常是压缩包解压不完整、<code>wheels\</code> 目录被杀软删除，或者需要联网安装但网络不可用。用户重新完整解压压缩包后重试即可。</p>
 
 <p><strong>问题：界面显示任务失败。</strong><br>
 回答：用户在「历史记录」里打开该次运行的日志，查看具体报错。命令路径错误和游戏脚本自身识别失败是两类常见原因。</p>
 
 <p><strong>问题：换了电脑或移动了目录后还能用吗。</strong><br>
-回答：可以。便携版使用相对路径，用户把整个目录复制到新位置后双击 <code>启动.bat</code> 即可。但需要重新检查设置页里的游戏路径是否仍然有效。</p>
+回答：可以。便携版使用相对路径和独立的 Python 运行时，用户把整个目录复制到新位置后双击 <code>启动.bat</code> 即可；启动自检会自动检查环境并补齐缺失依赖。任务命令路径在当前电脑上不存在时自检会给出提示，用户到「设置」页改成实际路径即可。</p>
 
 <p><strong>问题：杀毒软件报警。</strong><br>
 回答：便携版包含 Python 解释器和 <code>pythonw.exe</code>，部分杀毒软件会对由脚本启动的进程报警。用户可根据需要添加信任目录。</p>
 
-<h2>五、目录说明</h2>
+<h2>六、目录说明</h2>
 <ul>
-  <li><code>启动.bat</code>：启动服务并打开浏览器界面。</li>
-  <li><code>停止.bat</code>：停止服务。</li>
+  <li><code>启动.bat</code>：先做环境自检（缺依赖时自动补齐），再启动服务并打开浏览器界面。</li>
+  <li><code>停止.bat</code>：停止服务并清理 PID 文件。</li>
   <li><code>功能介绍与使用说明.html</code>：功能与设置项完整说明。</li>
   <li><code>app\</code>：服务、调度器、执行器、数据库访问代码。</li>
   <li><code>static\</code>：浏览器界面文件。</li>
+  <li><code>scripts\preflight.py</code>：启动前环境自检与依赖补齐脚本。</li>
+  <li><code>scripts\emulator.py</code>：雷电模拟器启动与就绪检测。</li>
   <li><code>python\</code>：内置运行时和依赖，用户不要删除或修改。</li>
-  <li><code>data\</code>：运行时自动生成，存放数据库和日志；压缩包中该目录为空。</li>
+  <li><code>wheels\</code>：离线依赖 wheel 包，供自检补齐依赖时使用，不需要手动安装。</li>
+  <li><code>requirements.txt</code>：依赖版本锁定清单。</li>
+  <li><code>data\</code>：运行时自动生成，存放数据库、日志和 <code>service.pid</code>；压缩包中该目录为空。</li>
 </ul>
 
 <div class="footer">项目地址：https://github.com/lyly513/auto-game-manager</div>

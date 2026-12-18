@@ -5,3 +5,6 @@ data/
 .workbuddy/
 install_task.log
 releases/*.zip
+
+# 构建用离线 wheel 缓存（打包时自动下载，不进源码仓库）
+wheels/

@@ -40,22 +40,22 @@
 <header>
   <h1>auto-game-manager</h1>
   <p class="tagline">本地游戏自动化调度器：按时间窗口启动脚本，串行执行，本地留痕</p>
-  <span class="badge">v0.1.1 便携版 · 解压即用</span>
+  <span class="badge">v0.1.2 便携版 · 解压即用 · 启动自检</span>
 </header>
 
 <h2>下载</h2>
 <div class="card">
-  <h3>便携版 v0.1.1</h3>
-  <p class="meta">适用 64 位 Windows 10 / 11　｜　约 29 MB　｜　内置 Python 3.12 与全部依赖</p>
-  <a class="btn" href="https://github.com/lyly513/auto-game-manager/releases/download/v0.1.1/auto-game-manager-portable-v0.1.1.zip">下载便携版 ZIP</a>
-  <a class="btn ghost" href="https://github.com/lyly513/auto-game-manager/releases/tag/v0.1.1">查看 Release 说明</a>
+  <h3>便携版 v0.1.2</h3>
+  <p class="meta">适用 64 位 Windows 10 / 11　｜　约 26 MB　｜　内置 Python 3.12 与全部依赖　｜　启动自检，缺依赖自动补齐</p>
+  <a class="btn" href="https://github.com/lyly513/auto-game-manager/releases/download/v0.1.2/auto-game-manager-portable-v0.1.2.zip">下载便携版 ZIP</a>
+  <a class="btn ghost" href="https://github.com/lyly513/auto-game-manager/releases/tag/v0.1.2">查看 Release 说明</a>
 </div>
 
 <h2>三步开始</h2>
 <ol class="steps">
   <li>下载上方的 ZIP 压缩包。</li>
   <li>解压到任意目录，例如 <code>D:\auto-game-manager</code>。不建议解压到需要管理员写入的目录。</li>
-  <li>双击 <code>启动.bat</code>。浏览器会打开 <code>http://127.0.0.1:8765</code>；如果没有自动打开，手动在浏览器输入该地址。</li>
+  <li>双击 <code>启动.bat</code>。脚本会先做环境自检，缺依赖时自动从包内离线补齐，再启动服务并打开 <code>http://127.0.0.1:8765</code>；如果没有自动打开，手动在浏览器输入该地址。</li>
 </ol>
 <p>首次使用需要在「设置」页把每个任务的命令、参数和工作目录改成自己机器上的实际路径。示例配置里的路径只适用于原作者机器。</p>
 
@@ -74,7 +74,7 @@
 <thead><tr><th>项目</th><th>说明</th></tr></thead>
 <tbody>
 <tr><td>操作系统</td><td>64 位 Windows 10 / 11</td></tr>
-<tr><td>运行环境</td><td>便携版已内置，用户无需安装 Python 或 uv</td></tr>
+<tr><td>运行环境</td><td>便携版已内置 Python 3.12 运行时、全部依赖与离线 wheel；启动时自动自检并补齐缺失依赖，用户无需安装 Python、uv 或 VC++ 运行库</td></tr>
 <tr><td>网络</td><td>界面只监听本机 127.0.0.1，不提供远程访问</td></tr>
 <tr><td>权限</td><td>默认普通权限；如游戏脚本要求管理员，右键以管理员身份运行启动.bat</td></tr>
 <tr><td>调度方式</td><td>任务串行执行，前一个超时会延后后面的任务</td></tr>

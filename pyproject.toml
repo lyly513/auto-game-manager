@@ -1,6 +1,6 @@
 [project]
 name = "auto-game-scheduler"
-version = "0.1.0"
+version = "0.1.2"
 description = "Local scheduler and web dashboard for game automation tools"
 requires-python = ">=3.12,<3.13"
 dependencies = [

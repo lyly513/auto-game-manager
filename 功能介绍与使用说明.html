@@ -68,11 +68,11 @@
 <ol>
   <li>用户从 Releases 页面下载 <code>auto-game-manager-portable-*.zip</code>。</li>
   <li>用户把压缩包解压到任意目录，例如 <code>D:\auto-game-manager</code>。</li>
-  <li>用户双击 <code>启动.bat</code>；脚本启动服务并打开浏览器界面。</li>
+  <li>用户双击 <code>启动.bat</code>；脚本先做环境自检（缺少依赖时自动补齐），再启动服务并打开浏览器界面。</li>
   <li>用户首次使用时先在「设置」页改成自己机器上的命令和路径。</li>
   <li>用户关闭服务时双击 <code>停止.bat</code>。</li>
 </ol>
-<p>便携版内置 Python 运行时和依赖，用户不需要另外安装 Python 或 uv。</p>
+<p>便携版内置 Python 运行时和依赖，用户不需要另外安装 Python 或 uv。每次启动前会自动检查核心文件、数据目录、依赖模块、数据库和端口占用；依赖缺失时优先从包内 <code>wheels\</code> 离线补齐，离线失败再尝试联网安装。</p>
 
 <h3>方式二：源码运行</h3>
 <p>用户需要 Windows 10/11、Python 3.12 和 uv，然后执行：</p>
@@ -114,9 +114,12 @@ run.bat</pre>
 <tr><td><code>app/</code></td><td>FastAPI 服务、调度器、执行器、数据库访问</td></tr>
 <tr><td><code>static/index.html</code></td><td>浏览器界面</td></tr>
 <tr><td><code>scripts/emulator.py</code></td><td>雷电模拟器启动与就绪检测</td></tr>
+<tr><td><code>scripts/preflight.py</code></td><td>启动前环境自检与依赖补齐</td></tr>
+<tr><td><code>wheels/</code>、<code>requirements.txt</code></td><td>离线依赖包与依赖版本锁定清单</td></tr>
 <tr><td><code>data/automation.db</code></td><td>SQLite 数据库，首次运行由调度器自动生成</td></tr>
 <tr><td><code>data/logs/</code></td><td>每次运行的日志文件</td></tr>
 <tr><td><code>data/service.log</code></td><td>服务自身日志</td></tr>
+<tr><td><code>data/service.pid</code></td><td>当前服务进程号，供停止脚本使用</td></tr>
 </tbody>
 </table>
 
