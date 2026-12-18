@@ -4,3 +4,4 @@ __pycache__/
 data/
 .workbuddy/
 install_task.log
+releases/*.zip

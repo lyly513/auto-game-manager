@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游戏自动化调度方案对比</title>
+<style>
+  :root {
+    --ink: #1a1d21;
+    --muted: #5f6b7a;
+    --line: #d8dee6;
+    --bg: #ffffff;
+    --accent: #2563eb;
+    --soft: #f4f7fb;
+    --warn: #fff8e6;
+  }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 14mm; }
+  body {
+    margin: 0;
+    padding: 24px 28px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-size: 12.5px;
+    line-height: 1.6;
+    max-width: 980px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .3px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .meta { color: var(--muted); font-size: 11.5px; margin-bottom: 16px; }
+  .conclusion {
+    background: var(--soft);
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+  }
+  h2 { font-size: 15px; margin: 18px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.8px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; text-align: left; }
+  thead th { background: var(--soft); font-weight: 600; }
+  tbody tr:nth-child(even) { background: #fafbfd; }
+  td.dim { width: 15%; font-weight: 600; background: #f7f9fc; }
+  td.a { width: 42.5%; }
+  td.b { width: 42.5%; }
+  ul { margin: 6px 0 6px 18px; padding: 0; }
+  li { margin-bottom: 5px; }
+  .note { background: var(--warn); padding: 8px 12px; border-radius: 4px; font-size: 11.5px; margin: 10px 0; }
+  .cite-title { font-weight: 600; margin-bottom: 4px; }
+  ol.works { margin: 4px 0 0 20px; padding: 0; font-size: 11.5px; }
+  ol.works li { margin-bottom: 4px; }
+  .footer { margin-top: 14px; color: var(--muted); font-size: 10.5px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .tip { color: var(--muted); font-size: 11px; text-align: right; margin-bottom: 8px; }
+  @media print {
+    body { padding: 0; font-size: 10.5px; }
+    .tip { display: none; }
+    h1 { font-size: 18px; }
+    h2 { font-size: 13px; margin: 12px 0 6px; }
+    table { font-size: 10px; }
+    th, td { padding: 5px 7px; }
+    .conclusion, .note { padding: 7px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tip">用户可以按 Ctrl+P 打印本页，或者把本页另存为 PDF</div>
+
+<h1>游戏自动化调度方案对比</h1>
+<div class="subtitle">自建调度系统（auto-game） 对比 OK脚本管家（OK-Manager）</div>
+<div class="meta">整理日期：2026-12-18　｜　资料访问日期：2026-12-18</div>
+
+<div class="conclusion">
+<strong>结论：</strong>自建调度系统与 OK脚本管家的定位并不相同。OK脚本管家属于开箱即用的多游戏脚本管理软件，自建调度系统属于为四款特定游戏定制的轻量调度器。
+</div>
+
+<h2>一、功能对比</h2>
+<table>
+<thead>
+<tr>
+  <th>对比维度</th>
+  <th>自建调度系统（auto-game）</th>
+  <th>OK脚本管家（OK-Manager）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td class="dim">软件形态</td>
+  <td class="a">自建调度系统采用 FastAPI 服务与浏览器页面，访问地址为 127.0.0.1:8765。</td>
+  <td class="b">OK脚本管家采用 Windows 桌面安装包形式，运行时常驻系统托盘。</td>
+</tr>
+<tr>
+  <td class="dim">支持范围</td>
+  <td class="a">自建调度系统当前配置了 4 个任务：BetterGI、MAA、OneDragon 与三月七助手。</td>
+  <td class="b">OK脚本管家内置 20 多个项目并提供自动更新，同时支持自定义脚本，脚本类型包括 .exe、.bat、.cmd、.ps1 与 .py。</td>
+</tr>
+<tr>
+  <td class="dim">启动时间</td>
+  <td class="a">自建调度系统以 cron 作为窗口起点，并叠加 0 到 30 分钟的随机延迟，每天 00:05 重新排程。</td>
+  <td class="b">OK脚本管家提供每天固定时间定时，时间粒度为 10 分钟；错过的定时会在回到 Windows 后补跑一次。</td>
+</tr>
+<tr>
+  <td class="dim">随机窗口</td>
+  <td class="a">自建调度系统通过 random_min 参数实现随机启动窗口。</td>
+  <td class="b">我查阅的官方 README 与文档没有提到随机启动时间功能。</td>
+</tr>
+<tr>
+  <td class="dim">队列与并行</td>
+  <td class="a">自建调度系统使用全局串行锁，同一时间只运行一个任务。</td>
+  <td class="b">OK脚本管家按顺序执行队列，自动跳过当天已完成的项目，并支持主桌面、模拟器与子会话之间的并行执行。</td>
+</tr>
+<tr>
+  <td class="dim">运行位置</td>
+  <td class="a">自建调度系统在提权的当前 Windows 会话中运行程序。</td>
+  <td class="b">OK脚本管家支持主桌面、Windows 子会话与安卓模拟器；MuMu 与雷电模拟器均可被识别，MAA 支持多个实例依次运行。</td>
+</tr>
+<tr>
+  <td class="dim">完成判定</td>
+  <td class="a">自建调度系统通过退出码、进程消失检测与可选的成功路径凭证校验来判断结果。</td>
+  <td class="b">OK脚本管家生成带截图的运行报告，标记画面卡住、日志停滞与报错位置；自定义脚本支持用正则表达式判定输出。</td>
+</tr>
+<tr>
+  <td class="dim">日志与报告</td>
+  <td class="a">自建调度系统把每次运行写入 SQLite 记录与独立的文本日志文件，并在网页中提供日志查看。</td>
+  <td class="b">OK脚本管家在运行报告页保留最近 7 天的记录，并支持附带截图。</td>
+</tr>
+<tr>
+  <td class="dim">终止与超时</td>
+  <td class="a">自建调度系统提供「终止当前任务」按钮，可结束整棵进程树；每个任务单独设置超时秒数。</td>
+  <td class="b">OK脚本管家的项目卡片可设置运行超时，超时后结束进程树并让队列继续；文档确认队列可以停止。</td>
+</tr>
+<tr>
+  <td class="dim">前置与收尾</td>
+  <td class="a">自建调度系统支持 pre_command 与 post_command，用于启动前和结束后的自定义操作，例如自动启停模拟器。</td>
+  <td class="b">我查阅的官方文档没有提到前置命令或收尾命令配置。</td>
+</tr>
+<tr>
+  <td class="dim">电源与通知</td>
+  <td class="a">自建调度系统没有实现电源管理与消息通知。</td>
+  <td class="b">OK脚本管家支持定时前唤醒电脑、队列完成后睡眠、休眠或关机，并支持邮件、企业微信、钉钉与飞书等通知渠道。</td>
+</tr>
+<tr>
+  <td class="dim">部署与维护</td>
+  <td class="a">自建调度系统基于 uv 与 Python 3.12，通过 Windows 计划任务在登录时以最高权限启动。</td>
+  <td class="b">OK脚本管家通过 setup.exe 安装，启动时需要管理员确认；该项目采用 AGPL v3.0 许可证，发布文件经过代码签名，程序不上传个人数据。</td>
+</tr>
+</tbody>
+</table>
+
+<div class="note">
+<strong>说明：</strong>表格中「文档未提及」这类表述只说明我查阅的公开页面里没有对应说明，并不代表该软件一定不支持该功能。
+</div>
+
+<h2>二、关键差异</h2>
+<ul>
+  <li><strong>随机启动窗口：</strong>自建调度系统已经实现 random_min 随机窗口；OK脚本管家的公开文档没有写到这个功能。</li>
+  <li><strong>生态与脱离桌面：</strong>OK脚本管家提供 20 多个内置项目、Windows 子会话与模拟器多实例；自建调度系统没有这些能力。</li>
+  <li><strong>定制细节：</strong>自建调度系统针对四款工具加入了成功路径凭证校验、模拟器自动启停与单实例处理；OK脚本管家的文档没有涉及这些细节。</li>
+  <li><strong>可视化报告：</strong>OK脚本管家生成带截图的运行报告并标记异常位置；自建调度系统只有纯文本日志和状态记录。</li>
+</ul>
+
+<h2>三、选择建议（以下为判断，不是可验证事实）</h2>
+<ul>
+  <li>重视随机启动时间、并且需要针对具体工具定制启动细节的用户，可以继续使用自建调度系统。</li>
+  <li>重视开箱即用、不占用桌面、截图报告与多游戏生态的用户，可以考虑 OK脚本管家。</li>
+  <li>两套系统不宜同时操作同一个游戏；切换时需要停用其中一套的定时任务。</li>
+</ul>
+
+<h2>来源</h2>
+<div class="cite-title">Works Cited</div>
+<ol class="works">
+  <li>"OK-Manager." <em>GitHub</em>, github.com/ok-oldking/ok-manager. Accessed 18 Dec. 2026.</li>
+  <li>"队列与运行位置." <em>OK-Manager 文档</em>, ok-oldking.github.io/ok-manager/queue/. Accessed 18 Dec. 2026.</li>
+  <li>"下载与安装." <em>OK-Manager 文档</em>, ok-oldking.github.io/ok-manager/getting-started/. Accessed 18 Dec. 2026.</li>
+  <li>"首页." <em>OK-Manager 文档</em>, ok-oldking.github.io/ok-manager/. Accessed 18 Dec. 2026.</li>
+</ol>
+<div class="footer">
+自建调度系统的全部事实来自本地工作区 E:\projects\app\auto-game 下的 app\scheduler.py、app\db.py、app\executor.py、app\main.py 与 static\index.html，读取日期为 2026-12-18。
+</div>
+
+</body>
+</html>

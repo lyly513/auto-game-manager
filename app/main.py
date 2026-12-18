@@ -46,11 +46,17 @@ def health():
 def api_tasks():
     today = date.today().isoformat()
     tasks = db.list_tasks()
+    planned = scheduler.planned_times()
     payload = []
     for task in tasks:
         latest = db.latest_run_for_task(task["id"])
         today_runs = [r for r in db.list_runs(date=today, limit=500) if r["task_id"] == task["id"]]
-        payload.append({**task, "latest_run": latest, "today_runs": today_runs})
+        payload.append({
+            **task,
+            "latest_run": latest,
+            "today_runs": today_runs,
+            "next_run": planned.get(task["id"]),
+        })
     return {"tasks": payload, "runner": runner.status(), "today": today}
 
 

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>auto-game-manager 功能介绍与使用说明</title>
+<style>
+  :root { --ink:#1a1d21; --muted:#5f6b7a; --line:#d8dee6; --soft:#f4f7fb; --accent:#2563eb; }
+  * { box-sizing:border-box; }
+  @page { size:A4; margin:14mm; }
+  body { margin:0 auto; padding:24px 28px; max-width:980px; background:#fff; color:var(--ink);
+         font-family:"Microsoft YaHei","PingFang SC",sans-serif; font-size:12.5px; line-height:1.65; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  h2 { font-size:15px; margin:18px 0 8px; border-bottom:1px solid var(--line); padding-bottom:5px; }
+  h3 { font-size:13px; margin:14px 0 6px; }
+  p { margin:6px 0; }
+  ul,ol { margin:6px 0 6px 20px; padding:0; }
+  li { margin-bottom:4px; }
+  table { width:100%; border-collapse:collapse; font-size:11.8px; margin:8px 0; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  thead th { background:var(--soft); }
+  tbody tr:nth-child(even) { background:#fafbfd; }
+  code { background:var(--soft); padding:1px 5px; border-radius:3px; font-family:Consolas,monospace; font-size:11.5px; }
+  pre { background:var(--soft); padding:10px 12px; border-radius:5px; overflow:auto; font-size:11.5px; }
+  .box { background:var(--soft); border-left:4px solid var(--accent); padding:10px 14px; margin:12px 0; border-radius:4px; }
+  .tip { color:var(--muted); font-size:11px; text-align:right; margin-bottom:8px; }
+  .footer { margin-top:16px; color:var(--muted); font-size:10.5px; border-top:1px solid var(--line); padding-top:8px; }
+  @media print { body{padding:0;font-size:10.5px;} .tip{display:none;} h1{font-size:18px;} h2{font-size:13px;margin:12px 0 6px;} table,code,pre{font-size:10px;} }
+</style>
+</head>
+<body>
+
+<div class="tip">用户可以按 Ctrl+P 打印本页，或者把本页另存为 PDF</div>
+
+<h1>auto-game-manager</h1>
+<div class="sub">功能介绍与使用说明　｜　本地 Windows 游戏自动化调度器</div>
+
+<div class="box">
+<strong>一句话说明：</strong>auto-game-manager 在本机按设定的时间窗口依次启动多个游戏脚本，并把每次运行的结果和日志留在本地；用户通过浏览器页面查看状态和修改设置。
+</div>
+
+<h2>一、功能介绍</h2>
+<ul>
+  <li><strong>按时间窗口启动：</strong>调度器为每个任务设置一个起点时间和一段随机延迟，实际执行时间会在窗口内每天变化。</li>
+  <li><strong>串行执行：</strong>调度器同一时间只运行一个任务，前一个结束后才启动下一个，避免多个脚本同时抢鼠标键盘。</li>
+  <li><strong>启动前后挂钩：</strong>调度器支持前置命令、等待秒数和收尾命令；例如先启动雷电模拟器，再跑 MAA，结束后关闭模拟器。</li>
+  <li><strong>运行判定：</strong>调度器支持按进程退出码判断结果，也支持按指定路径的内容变化做二次凭证校验，减少误判。</li>
+  <li><strong>任务控制：</strong>用户可以手动触发任务，也可以点「终止当前任务」结束整棵进程树。</li>
+  <li><strong>本地记录：</strong>调度器把每次运行写入 SQLite，把日志单独落盘，用户可以在页面按日期查看历史与日志。</li>
+  <li><strong>浏览器界面：</strong>调度器在本机 127.0.0.1:8765 提供「今日概览」「历史记录」「设置」三个页签。</li>
+</ul>
+
+<h2>二、已配置的示例任务</h2>
+<table>
+<thead><tr><th>任务</th><th>对应工具</th><th>默认行为</th></tr></thead>
+<tbody>
+<tr><td>BetterGI 原神一条龙</td><td>BetterGI.exe</td><td>启动前结束旧实例，按执行记录目录做成功校验</td></tr>
+<tr><td>MAA 明日方舟日常</td><td>maa-cli.exe</td><td>前置启动雷电模拟器，收尾关闭模拟器</td></tr>
+<tr><td>OneDragon 绝区零一条龙</td><td>一条龙启动器</td><td>启动前结束旧实例，按游戏进程消失判定完成</td></tr>
+</tbody>
+</table>
+<p>这三个任务只是示例配置；用户可以在「设置」页把命令、参数和路径改成自己机器上的实际位置。</p>
+
+<h2>三、安装与启动</h2>
+
+<h3>方式一：便携版</h3>
+<ol>
+  <li>用户从 Releases 页面下载 <code>auto-game-manager-portable-*.zip</code>。</li>
+  <li>用户把压缩包解压到任意目录，例如 <code>D:\auto-game-manager</code>。</li>
+  <li>用户双击 <code>启动.bat</code>；脚本启动服务并打开浏览器界面。</li>
+  <li>用户首次使用时先在「设置」页改成自己机器上的命令和路径。</li>
+  <li>用户关闭服务时双击 <code>停止.bat</code>。</li>
+</ol>
+<p>便携版内置 Python 运行时和依赖，用户不需要另外安装 Python 或 uv。</p>
+
+<h3>方式二：源码运行</h3>
+<p>用户需要 Windows 10/11、Python 3.12 和 uv，然后执行：</p>
+<pre>uv sync
+run.bat</pre>
+<p><code>run.bat</code> 是前台调试模式，用户关闭该窗口即停止服务。</p>
+
+<h2>四、设置项说明</h2>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>cron（窗口起点）</td><td>五段 cron，例如 <code>0 4 * * *</code> 表示每天 04:00 起</td></tr>
+<tr><td>随机延迟（分钟）</td><td>实际执行时间等于起点加 0 到该值之间的随机分钟数；填 0 则严格按起点执行</td></tr>
+<tr><td>命令 / 参数 / 工作目录</td><td>要启动的程序及其参数；参数按空格拆分，含空格的路径用引号包裹</td></tr>
+<tr><td>前置命令 / 参数 / 等待秒数</td><td>主命令前先执行的程序，以及启动后等待多久再继续</td></tr>
+<tr><td>收尾命令 / 参数</td><td>主命令结束后执行的程序</td></tr>
+<tr><td>超时（秒）</td><td>超过该时长后调度器强制结束进程树</td></tr>
+<tr><td>完成后判定</td><td><code>exit</code> 按退出码判定；<code>process_gone</code> 等指定进程消失后判定</td></tr>
+<tr><td>结束前清理</td><td>调度器启动主命令前按进程名结束旧实例</td></tr>
+<tr><td>成功凭证路径</td><td>调度器校验该目录内容在本次运行后是否更新，防止假成功</td></tr>
+<tr><td>已启用</td><td>关闭后该任务不参与调度</td></tr>
+</tbody>
+</table>
+<p>用户保存设置后，调度器会立即重排当天剩余的执行点。</p>
+
+<h2>五、计划任务模式（可选）</h2>
+<p><code>install_task.ps1</code> 会注册名为 <code>AutoGameScheduler</code> 的 Windows 计划任务，在登录时以最高权限启动 <code>pythonw</code>，不弹窗口。该脚本需要管理员权限。</p>
+<ul>
+  <li>用户以管理员身份运行 <code>install_task.bat</code> 完成安装。</li>
+  <li>用户运行 <code>service_start.bat</code> 通过计划任务启动服务并打开界面。</li>
+  <li>用户运行 <code>service_stop.bat</code> 停止计划任务。</li>
+</ul>
+<p>部分游戏脚本需要管理员权限，计划任务模式主要为解决该问题。便携版默认不安装计划任务，用户可以按需安装。</p>
+
+<h2>六、目录说明</h2>
+<table>
+<thead><tr><th>路径</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><code>app/</code></td><td>FastAPI 服务、调度器、执行器、数据库访问</td></tr>
+<tr><td><code>static/index.html</code></td><td>浏览器界面</td></tr>
+<tr><td><code>scripts/emulator.py</code></td><td>雷电模拟器启动与就绪检测</td></tr>
+<tr><td><code>data/automation.db</code></td><td>SQLite 数据库，首次运行由调度器自动生成</td></tr>
+<tr><td><code>data/logs/</code></td><td>每次运行的日志文件</td></tr>
+<tr><td><code>data/service.log</code></td><td>服务自身日志</td></tr>
+</tbody>
+</table>
+
+<h2>七、已知边界</h2>
+<ul>
+  <li>调度器只在本机运行，界面只监听 127.0.0.1，不提供远程访问。</li>
+  <li>任务串行执行，前一个超时会延后后面的任务。</li>
+  <li>调度器不会自动关机，也不会唤醒电脑。</li>
+  <li>游戏脚本自身的识别问题属于对应脚本的范畴；本调度器只负责启动、等待、终止和记录。</li>
+</ul>
+
+<div class="footer">文档对应 auto-game-manager 源码，项目地址 https://github.com/lyly513/auto-game-manager</div>
+
+</body>
+</html>

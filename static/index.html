@@ -175,7 +175,7 @@ pre { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px
 
   <section id="tab-settings" hidden>
     <div class="grid" id="settingsCards"></div>
-    <p class="hint">cron 格式为「分 时 日 月 周」，例如 <code>0 9 * * *</code> 表示每天 09:00。含空格的参数请用双引号包裹。修改后立即生效，无需重启服务。</p>
+    <p class="hint">cron 格式为「分 时 日 月 周」，比如 <code>0 4 * * *</code> 是每天 04:00 这个<b>窗口起点</b>；再配合「随机延迟」填 30，实际就在 04:00~04:30 之间随机挑一分钟执行，且每天不同。随机延迟填 0 则严格按 cron 时间。含空格的参数请用双引号包裹。修改后立即生效，无需重启服务。</p>
   </section>
 </div>
 
@@ -215,6 +215,13 @@ function fmt(ts) {
   return String(ts).replace('T', ' ').slice(0, 19);
 }
 
+function fmtPlan(v) {
+  if (!v) return '—';
+  const [d, tm] = String(v).replace('T', ' ').split(' ');
+  if (!tm) return v;
+  return d === todayStr() ? `${tm}（今天）` : `${d.slice(5)} ${tm}`;
+}
+
 function fmtDur(sec) {
   if (sec == null) return '—';
   return sec >= 60 ? `${Math.floor(sec/60)}分${Math.round(sec%60)}秒` : `${sec}秒`;
@@ -241,6 +248,20 @@ function renderStatus(data) {
   }
 }
 
+function planText(t) {
+  const parts = String(t.cron || '').trim().split(/\s+/);
+  if (parts.length < 5) return t.cron || '';
+  const [mi, hr] = parts;
+  if (!/^\d+$/.test(mi) || !/^\d+$/.test(hr)) return t.cron;
+  const pad = (n) => String(n).padStart(2, '0');
+  const start = `${pad(hr)}:${pad(mi)}`;
+  const rnd = Number(t.random_min || 0);
+  if (!rnd) return `每天 ${start}`;
+  const total = Number(hr) * 60 + Number(mi) + rnd;
+  const end = `${pad(Math.floor(total / 60) % 24)}:${pad(total % 60)}`;
+  return `每天 ${start}~${end}`;
+}
+
 function renderToday(data) {
   cachedTasks = data.tasks || [];
   renderStatus(data);
@@ -251,10 +272,11 @@ function renderToday(data) {
     const todayOk = (t.today_runs || []).filter(r => r.status === 'success').length;
     return `<div class="card">
       <div class="card-head">
-        <div><div class="card-title">${esc(t.name)}</div><div class="card-game">${esc(t.game || '—')} · ${esc(t.cron)}</div></div>
+        <div><div class="card-title">${esc(t.name)}</div><div class="card-game">${esc(t.game || '—')} · ${esc(planText(t))}</div></div>
         ${badge(last?.status, last ? undefined : '未运行')}
       </div>
       <dl class="meta">
+        <div><dt>下次计划</dt><dd>${t.enabled ? esc(fmtPlan(t.next_run)) : '已停用'}</dd></div>
         <div><dt>上次运行</dt><dd>${fmt(last?.started_at)}</dd></div>
         <div><dt>耗时</dt><dd>${fmtDur(last?.duration_sec)}</dd></div>
         <div><dt>今日运行</dt><dd>${todayCount} 次</dd></div>
@@ -316,7 +338,8 @@ async function loadHistory() {
 }
 
 const fields = [
-  ['name','名称','text'], ['game','游戏','text'], ['cron','cron','text'],
+  ['name','名称','text'], ['game','游戏','text'], ['cron','cron（窗口起点）','text'],
+  ['random_min','随机延迟（分钟）','number'],
   ['command','主命令（exe 绝对路径）','text'], ['args','参数','textarea'],
   ['workdir','工作目录','text'], ['timeout_sec','超时（秒）','number'],
   ['sort_order','排序','number'], ['note','备注','text'],

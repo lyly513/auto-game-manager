@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>auto-game-manager 便携版安装使用说明</title>
+<style>
+  :root { --ink:#1a1d21; --muted:#5f6b7a; --line:#d8dee6; --soft:#f4f7fb; --accent:#2563eb; --warn:#fff8e6; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; padding:24px 28px; max-width:900px; background:#fff; color:var(--ink);
+         font-family:"Microsoft YaHei","PingFang SC",sans-serif; font-size:13px; line-height:1.7; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:18px; }
+  h2 { font-size:15px; margin:20px 0 8px; border-bottom:1px solid var(--line); padding-bottom:5px; }
+  p { margin:7px 0; }
+  ol,ul { margin:8px 0 8px 22px; padding:0; }
+  li { margin-bottom:6px; }
+  code { background:var(--soft); padding:1px 6px; border-radius:3px; font-family:Consolas,monospace; }
+  .box { background:var(--soft); border-left:4px solid var(--accent); padding:11px 15px; margin:14px 0; border-radius:4px; }
+  .warn { background:var(--warn); border-left:4px solid #e0a800; padding:11px 15px; margin:14px 0; border-radius:4px; }
+  .footer { margin-top:20px; color:var(--muted); font-size:11px; border-top:1px solid var(--line); padding-top:8px; }
+</style>
+</head>
+<body>
+
+<h1>auto-game-manager 便携版</h1>
+<div class="sub">安装使用说明　｜　解压即用，无需安装 Python</div>
+
+<div class="box">
+<strong>适用系统：</strong>64 位 Windows 10 或 Windows 11。<br>
+<strong>包含内容：</strong>调度器源码、浏览器界面、内置 Python 3.12 运行时和全部依赖库。<br>
+<strong>不包含：</strong>任何游戏本体或第三方游戏脚本。用户需要自行安装 BetterGI、MAA、OneDragon 等工具。
+</div>
+
+<h2>一、安装步骤</h2>
+<ol>
+  <li>下载 <code>auto-game-manager-portable-*.zip</code>。</li>
+  <li>把压缩包解压到任意目录，例如 <code>D:\auto-game-manager</code>。<strong>不建议</strong>解压到 <code>C:\Program Files</code> 等需要管理员写入的目录。</li>
+  <li>确认解压后的目录里能直接看到 <code>启动.bat</code>、<code>停止.bat</code>、<code>app</code>、<code>.venv</code> 和 <code>python</code>。</li>
+  <li>双击 <code>启动.bat</code>。首次启动会等待几秒，随后浏览器打开 <code>http://127.0.0.1:8765</code>。</li>
+  <li>如果浏览器没有自动打开，用户手动打开浏览器并输入 <code>127.0.0.1:8765</code>。</li>
+</ol>
+
+<h2>二、首次配置</h2>
+<ol>
+  <li>在浏览器页面点「设置」页签。</li>
+  <li>把每个任务的<strong>命令</strong>、<strong>参数</strong>、<strong>工作目录</strong>改成自己机器上实际的安装路径。示例配置里的 <code>D:\game\betterGI</code> 等路径只适用于原作者机器。</li>
+  <li>按需要设置窗口起点时间和随机延迟。例如起点填 <code>0 4 * * *</code>、随机延迟填 <code>30</code>，任务会在每天 04:00 到 04:30 之间随机选一分钟执行。</li>
+  <li>不需要的任务把「已启用」关掉。</li>
+  <li>保存设置后，调度器会立即重排当天的执行时间。</li>
+</ol>
+
+<div class="warn">
+<strong>关于管理员权限：</strong>便携版默认以普通权限运行。如果某个游戏脚本要求管理员权限，用户需要右键 <code>启动.bat</code> 选择「以管理员身份运行」；或者把 <code>install_task.bat</code> 和 <code>install_task.ps1</code> 一起复制到本目录，以管理员身份运行 <code>install_task.bat</code> 注册开机计划任务。
+</div>
+
+<h2>三、日常使用</h2>
+<ul>
+  <li><strong>查看状态：</strong>打开 <code>http://127.0.0.1:8765</code>，「今日概览」显示每个任务的下次计划时间和最近运行结果。</li>
+  <li><strong>手动触发：</strong>在「今日概览」点对应任务的「立即运行」。</li>
+  <li><strong>终止任务：</strong>点「终止当前任务」，调度器会结束当前任务及其子进程。</li>
+  <li><strong>查看历史：</strong>在「历史记录」页选择日期，查看当天的运行记录；点某条记录可查看日志。</li>
+  <li><strong>停止服务：</strong>双击 <code>停止.bat</code>。停止后浏览器页面将无法连接。</li>
+</ul>
+
+<h2>四、常见问题</h2>
+<p><strong>问题：双击启动.bat 后没有反应。</strong><br>
+回答：用户检查 <code>data\service.log</code>。最常见原因是 8765 端口已被另一个实例占用；用户先双击 <code>停止.bat</code> 再重新启动。</p>
+
+<p><strong>问题：界面显示任务失败。</strong><br>
+回答：用户在「历史记录」里打开该次运行的日志，查看具体报错。命令路径错误和游戏脚本自身识别失败是两类常见原因。</p>
+
+<p><strong>问题：换了电脑或移动了目录后还能用吗。</strong><br>
+回答：可以。便携版使用相对路径，用户把整个目录复制到新位置后双击 <code>启动.bat</code> 即可。但需要重新检查设置页里的游戏路径是否仍然有效。</p>
+
+<p><strong>问题：杀毒软件报警。</strong><br>
+回答：便携版包含 Python 解释器和 <code>pythonw.exe</code>，部分杀毒软件会对由脚本启动的进程报警。用户可根据需要添加信任目录。</p>
+
+<h2>五、目录说明</h2>
+<ul>
+  <li><code>启动.bat</code>：启动服务并打开浏览器界面。</li>
+  <li><code>停止.bat</code>：停止服务。</li>
+  <li><code>功能介绍与使用说明.html</code>：功能与设置项完整说明。</li>
+  <li><code>app\</code>：服务、调度器、执行器、数据库访问代码。</li>
+  <li><code>static\</code>：浏览器界面文件。</li>
+  <li><code>.venv\</code> 与 <code>python\</code>：内置运行时和依赖，用户不要删除或修改。</li>
+  <li><code>data\</code>：运行时自动生成，存放数据库和日志；压缩包中该目录为空。</li>
+</ul>
+
+<div class="footer">项目地址：https://github.com/lyly513/auto-game-manager</div>
+
+</body>
+</html>

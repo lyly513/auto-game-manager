@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     done_value TEXT NOT NULL DEFAULT '',
     done_grace_sec INTEGER NOT NULL DEFAULT 180,
     kill_before TEXT NOT NULL DEFAULT '',
-    success_path TEXT NOT NULL DEFAULT ''
+    success_path TEXT NOT NULL DEFAULT '',
+    random_min INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS runs (
@@ -100,6 +101,7 @@ DEFAULT_TASKS = [
         "done_grace_sec": 180,
         "kill_before": "BetterGI.exe",
         "success_path": r"D:\game\betterGI\log\ExecutionRecords",
+        "random_min": 30,
     },
     {
         "id": "maa",
@@ -123,6 +125,7 @@ DEFAULT_TASKS = [
         "done_grace_sec": 0,
         "kill_before": "",
         "success_path": "",
+        "random_min": 30,
     },
     {
         "id": "onedragon",
@@ -146,6 +149,7 @@ DEFAULT_TASKS = [
         "done_grace_sec": 180,
         "kill_before": "OneDragon-Launcher.exe",
         "success_path": "",
+        "random_min": 30,
     },
 ]
 
@@ -179,6 +183,7 @@ def _ensure_columns(conn: sqlite3.Connection) -> None:
         ("done_grace_sec", "INTEGER NOT NULL DEFAULT 180"),
         ("kill_before", "TEXT NOT NULL DEFAULT ''"),
         ("success_path", "TEXT NOT NULL DEFAULT ''"),
+        ("random_min", "INTEGER NOT NULL DEFAULT 0"),
     ):
         if name not in existing:
             conn.execute(f"ALTER TABLE tasks ADD COLUMN {name} {ddl}")
@@ -196,12 +201,12 @@ def init_db() -> None:
                        (id, name, game, enabled, cron, command, args, workdir,
                         pre_command, pre_args, pre_wait_sec, post_command, post_args,
                         timeout_sec, sort_order, note, done_mode, done_value, done_grace_sec,
-                        kill_before, success_path)
+                        kill_before, success_path, random_min)
                        VALUES
                        (:id, :name, :game, :enabled, :cron, :command, :args, :workdir,
                         :pre_command, :pre_args, :pre_wait_sec, :post_command, :post_args,
                         :timeout_sec, :sort_order, :note, :done_mode, :done_value, :done_grace_sec,
-                        :kill_before, :success_path)""",
+                        :kill_before, :success_path, :random_min)""",
                     t,
                 )
 
@@ -224,6 +229,7 @@ TASK_FIELDS = [
     "pre_command", "pre_args", "pre_wait_sec", "post_command", "post_args",
     "timeout_sec", "sort_order", "note",
     "done_mode", "done_value", "done_grace_sec", "kill_before", "success_path",
+    "random_min",
 ]
 
 
