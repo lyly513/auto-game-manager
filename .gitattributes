@@ -1,0 +1,12 @@
+# 批处理脚本必须是 CRLF，否则 Windows cmd 执行会异常
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# 文本与代码文件统一 LF 存储，按平台检出
+*.py text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+*.gitignore text eol=lf
+.gitattributes text eol=lf
